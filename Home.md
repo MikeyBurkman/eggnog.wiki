@@ -258,6 +258,7 @@ See [this example app](https://github.com/MikeyBurkman/eggnog-exampleapp)
   - There was no other JS project in NPM in with this name.
 
 ### Planned Features
+  - Assume the root directory is process.cwd() unless otherwise specified
   - A Mocha plugin to make it even easier to test
   - Partial imports, like ES6 `import {x} from './foo';`
   - Aspects around services (maybe)
