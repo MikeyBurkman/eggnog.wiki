@@ -2,15 +2,15 @@
 What require() should be.
 
 eggnog is a simple, lightweight dependency injection framework for NodeJs
-- Designed for organizing applications that are structured into smaller modules
-- Having the ability to unit test, without being opinionated on the framework, was a top priority 
+- Designed for making modular applications easy to write
 - Minimal boilerplate -- Convention over configuration
-- No config files or factories to define everything -- eggnog crawls your project for you
+- No config files or factories to define anything -- eggnog crawls your project for you
+- Dependency injection allow for easier testing
 - No need to require any special dependencies in your files -- eggnog acts more like a spec than a library
 
 [Link to NPM](https://www.npmjs.com/package/eggnog)
 
-Current Version: 1.0.0
+Current Version: 1.1.0
 
 - [What's wrong with require()?](https://github.com/MikeyBurkman/eggnog#whats-wrong-with-require)
 - [What does eggnog do?](https://github.com/MikeyBurkman/eggnog#what-does-eggnog-do)
@@ -129,85 +129,6 @@ module.exports = function init() {
 }
 ```
 
-### How do I start my app now?
-  - eggnog is based around the creation of a context, which contains all mappings of module IDs to the files.
-  - In your entry point (often server.js), you will create a new context, point it to your root directory, and then tell it to start your app.
-
-We already saw this code example before, but here it is again
-```js
-// server.js or app.js
-var eggnog = require('eggnog');
-
-var context = new eggnog.Context({
-  srcDirectory: __dirname + '/src', // All source files are expected to be in this folder
-  nodeModulesAt: __dirname // This is required if your app has dependencies in package.json
-});
-
-context.main();
-```
-
-This will scan for all JS files in the current directory (`__dirname/src`) and subdirectories, and add them to the context. At this point, none of the init() methods in any files have been run, as they are only evaluated at the point they need to be.
-
-The `context.main()` method will attempt to start the application from the module that declared itself the main module. There can only be one of these in the context at a time, and an error will be thrown if a second one is added. The main module can be declared as such:
-```js
-module.exports = {
-  isMain: true,
-  requires: [ ... ],
-  init: init
-};
-...
-```
-
-Only after calling `context.main()` will the main module be loaded. This will load all of its dependencies first, and all of their dependencies, and so on, until the app has been fully loaded. A module is considered loaded onces its init() method has been called once.
-
-If you don't have a main module, you can also load individual modules: `context.loadModule('foo/bar');`
-
-### Scoping
-Individual modules can have either `singleton` or `instance` scoping. 
-
-##### Singleton
-Singleton scoping is the default, and means that only one copy of the module exists for the entire application. More precisely, the init() function will only be called once per context. 
-
-##### Instance
-With instance scoping, the init() function will be run once for every module that depends upon it. Use this if you want a module to have state, but do not want it shared across the application. 
-
-Notes:
-  - It is guaranteed that one, and only one, instance of the instance-scoped module will be assigned to each module that imports it. Calling `this.require(id)` multiple times in the same module will always yield the same object.
-  - Because require() caches files, NodeJs will only "load" each JS file once. It is the init() function that will be called multiple times.
-
-In the below example, each module that imports this module will get its own counter. If the scope were singleton (or not provided), then all modules that import this one would share the same counter.
-```js
-module.exports = {
-  scope: 'instance',
-  init: init
-};
-
-function init() {
-  var count = 0;
-  this.exports = {
-    increment: function() { return count++; }
-  };
-}
-```
-
-### Naming Conflicts?
-  - If you have multiple dependencies with similar names that would cause naming conflicts as arguments to init(), you can use this.require('id') in the function instead.
-```js
-module.exports = {
-  requires: [
-    'utils/logger',
-    'services/logger',
-  ],
-  init: init
-};
-
-function init() {
-  var utilLogger = this.require('utils/logger');
-  var servicesLogger = this.require('services/logger');
-  ...
-}
-```
-
 ### Unit Testing
 
 Because each module defines its dependencies, but not how to find them, it is possible to manually inject mock dependencies into a single module, and then run tests on that module. 
@@ -217,7 +138,9 @@ eggnog makes this easy and simple:
 ```js
 var eggnog = require('eggnog');
 
-var context = new eggnog.TestContext(__dirname + '/src');
+// Instead of a regular Context, create a TestContext
+// This will allow you to create a single module, while manually providing its dependencies.
+var context = new eggnog.TestContext('/src');
 
 // Assume the file we want to test is 'services.myService'
 // Assume it has a dependency on 'global::console'
@@ -248,7 +171,7 @@ It's advised that you remove all NodeJs references from your lint config file, a
 See [this example app](https://github.com/MikeyBurkman/eggnog-exampleapp)
 
 ### Misc Notes
-  - The init() function will only be called if the module is either the starting module, or is a transitive dependency of the starting module. (A planned feature is to discover "dead" code that would never be called.)
+  - The module function will only be called if the module is either the starting module, or is a transitive dependency of the starting module. (A planned feature is to discover "dead" code that would never be called.)
   - IDs for dependencies are case-insensitive for local modules. If you have two files who only differ by their casing, then you should probably rename one of them, because that's just bad form.
 
 ### Why is it called eggnog?
@@ -258,7 +181,6 @@ See [this example app](https://github.com/MikeyBurkman/eggnog-exampleapp)
   - There was no other JS project in NPM in with this name.
 
 ### Planned Features
-  - Assume the root directory is process.cwd() unless otherwise specified
   - A Mocha plugin to make it even easier to test
   - Partial imports, like ES6 `import {x} from './foo';`
   - Aspects around services (maybe)
