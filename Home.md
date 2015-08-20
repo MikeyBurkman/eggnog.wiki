@@ -17,64 +17,25 @@ Current Version: 1.1.0
 - [Why is that important?](https://github.com/MikeyBurkman/eggnog#why-is-that-important)
 - [What type of projects can I use eggnog in?](https://github.com/MikeyBurkman/eggnog#what-type-of-projects-can-i-use-eggnog-in)
 - [How do I start my app?](https://github.com/MikeyBurkman/eggnog#how-do-i-start-my-app-now)
-- [Module Scoping](https://github.com/MikeyBurkman/eggnog#scoping)
-- [Argument Naming Conflicts](https://github.com/MikeyBurkman/eggnog#naming-conflicts)
 - [Unit Testing](https://github.com/MikeyBurkman/eggnog#unit-testing)
 - [Example Application](https://github.com/MikeyBurkman/eggnog#example-application)
 - [Misc Notes](https://github.com/MikeyBurkman/eggnog#misc-notes)
 - [Why is it Called eggnog?](https://github.com/MikeyBurkman/eggnog#why-is-it-called-eggnog)
 
-### Since it's customary to start with sample code...
-Here's what a typical NodeJs module might look like:
-```js
-module.exports = {
-  requires: [
-    'utils/config',
-    'services/myService',
-    'lib::express',
-    'global::console'
-  ],
-  init: init
-};
-
-function init(config, myService, express, console) {
-  // Real code here that uses the above injected 
-  ...
-  
-  this.exports = {
-    // Export for this module
-  };
-}
-```
-
-##### What about configuration?
-```js
-var Context = require('eggnog').Context;
-
-var context = new Context({
-  srcDirectory: __dirname + '/src',
-  nodeModulesAt: __dirname
-});
-
-context.main();
-```
-That's it! eggnog will handle the rest of the configuration.
-
 ### What's wrong with require()?
 Importing dependencies with require() has several issues:
   - You are directly fetching the implementation, making unit testing much more difficult or even impossible.
   - Calls to require() can be scattered across a file, making it difficult to find which files depend on which
-  - Paths to local files are always relative, meaning `require('../../utils/logger')` is not uncommon. These are ugly and difficult to maintain.
+  - Paths to local files are always relative, meaning calls like `require('../../utils/logger');` are not uncommon. These are ugly and difficult to maintain.
   - require() allows for circular dependencies, but this only works when returning partial exports, and it's [confusing and complicated](http://nodejs.org/api/modules.html#modules_cycles). There's no reason your architecture should ever require circular dependencies.
 
 ### What does eggnog do?
   - Crawls your source code and automatically discovers your files.
   - Provides a total replacement for require() in user code. All dependencies (including global variables) are injected instead.
-  - Provide a standard and lightweight convention to define modules and their depencies.
+  - Provide a standard and lightweight convention to define modules and their dependencies.
   - Uses require() behind the scenes, so packages and files are imported the way you expect them to be.
   - Provides a way to specify mock implementations of dependencies, for easier unit testing.
   - Detects circular dependencies in your app.
-  - Provides some basic scoping of modules.
 
 ### Why is all of that important?
   - All modules follow a standard convention. See at a glance what a module's dependencies are.
@@ -87,92 +48,26 @@ Importing dependencies with require() has several issues:
   - Build any type of application you like with it, big or small, CLI or web app.
   - eggnog does not interfere with popular frameworks like Express.
 
-### Here's our typical eggnog module looks like, but with some comments to help clarify things:
-```js
-// module.exports defines the metadata for your module: what it needs and how to initialize it
-module.exports = {
-  requires: [
-    'utils/config', // This is the file at <app root>/utils/config.js
-    'services/myService', // <app root>/services/myService.js
-    'lib::express', // Anything prefixed with 'lib::' is a core or package.json dependency. Like require('express')
-    'global::console' // Anything with 'global::' are Node global variables, like console or process
-  ],
-  init: init
-};
-
-// By convention, we recommend having your init function separate.
-// The argument names match the last part of the names of the required dependencies
-function init(config, myService, express, console) {
-  // Real code here that uses the above injected 
-  ...
-  
-  this.exports = {
-    // This is what your module.exports would have originally been
-  };
-}
-```
-
-Note the complete lack of `require()` anywhere! You should no longer need to use require() in your code.
-
-All dependencies listed in the imports in `module.exports` will available on the eggnog object passed to the init() function as arguments. The init() function will only be called once all the imports have been resolved.
-
-In this example, your logger utility is assumed to be in `<app root>/utils/config.js`, and so eggnog will automatically pick it up and make it available with the ID `'utils/config'`.
-
-##### Shortcut configuration
-If your module has no dependencies, simply export a function and eggnog will handle the rest
-```js
-module.exports = function init() {
-  ...
-  this.exports = {
-    // This is what your module.exports would have originally been
-  };
-}
-```
+### Sample Application
+See [[Sample Code|Sample Code]]
 
 ### Unit Testing
-
-Because each module defines its dependencies, but not how to find them, it is possible to manually inject mock dependencies into a single module, and then run tests on that module. 
-
-eggnog makes this easy and simple:
-
-```js
-var eggnog = require('eggnog');
-
-// Instead of a regular Context, create a TestContext
-// This will allow you to create a single module, while manually providing its dependencies.
-var context = new eggnog.TestContext('/src');
-
-// Assume the file we want to test is 'services.myService'
-// Assume it has a dependency on 'global::console'
-// The first argument is the ID for the module we're testing
-// The second argument is an object containing implementations for each depedency
-var service = context.createModule('services/myService', {
-  'global::console': {
-    log: function(msg) {
-      ...
-    }
-  }
-});
-// service now has the mock console injected to it, and tests can be run against it
-// You'd likely use a mock/spy for the dependencies and then run assertions on them
-```
-
-See the example app below for how to use eggnog with Mocha.
-
-Notes: 
-  - eggnog is not a unit test framework. It just allows you to easily inject mock dependencies. Use a real testing framework in conjunction with eggnog.
-  - It is not possible (or at least not easy) to use a mix of real and mock implementations. This is on purpose. Using real implementations of dependencies would not make this a unit test.
-  - Loading modules is cheap. (Remember, require() is used behind the scenes, which caches each file.) Create a new module for each individual test, to make sure each test is completely independent of the others.
-
-### Linting
-It's advised that you remove all NodeJs references from your lint config file, and only add the global `modules` variable, as that's really the only global variable your modules should be using. 
+See [[Unit Testing|Unit Testing]]
 
 ### Example Application
 See [this example app](https://github.com/MikeyBurkman/eggnog-exampleapp)
 
 ### Misc Notes
-  - The module function will only be called if the module is either the starting module, or is a transitive dependency of the starting module. (A planned feature is to discover "dead" code that would never be called.)
-  - IDs for dependencies are case-insensitive for local modules. If you have two files who only differ by their casing, then you should probably rename one of them, because that's just bad form.
+
+#### Linting
+It's advised that you remove all NodeJs references from your lint config file, and only add the global `modules` variable, as that's really the only global variable your modules should be using. 
+
+#### Module Loading
+The module function will only be called if the module is either the starting module, or is a transitive dependency of the starting module. (A planned feature is to discover "dead" code that would never be called.)
+
+##### Module IDs are case-insensitive
+IDs for dependencies are case-insensitive for local modules. 
+If you have two files who only differ by their casing, then you should probably rename one of them, because that's just bad form.
 
 ### Why is it called eggnog?
   - I wrote this right before Christmas, so I was feeling festive.
@@ -182,6 +77,6 @@ See [this example app](https://github.com/MikeyBurkman/eggnog-exampleapp)
 
 ### Planned Features
   - A Mocha plugin to make it even easier to test
-  - Partial imports, like ES6 `import {x} from './foo';`
+  - Partial imports, akin to ES6 `import {x} from './foo';`
   - Aspects around services (maybe)
   - Injecting collections of services (maybe)
