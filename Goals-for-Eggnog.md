@@ -1,5 +1,3 @@
-# Goals for eggnog
-
 - Be as nonintrusive as possible
   - eggnog wants to be invisible.
 - Be intuitive
