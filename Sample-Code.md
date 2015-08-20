@@ -1,5 +1,3 @@
-# Sample Code
-
 ##### Let's use this file structure for our sample application:
 ```
 index.js
