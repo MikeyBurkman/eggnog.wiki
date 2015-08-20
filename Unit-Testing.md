@@ -1,5 +1,3 @@
-# Unit Testing in eggnog
-
 Because each module defines what its dependencies are, but not how to find them, it is possible to manually inject mock dependencies into a single module, and then run tests on that module. 
 
 eggnog makes this easy and simple
