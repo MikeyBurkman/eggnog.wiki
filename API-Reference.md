@@ -2,6 +2,8 @@
 
 The eggnog API is purposely very small.
 
+You should only need to reference eggnog directly from your index.js file.
+
 ## eggnog object
 `var eggnog = require('eggnog');`
 The eggnog object contains only two constructors:
