@@ -2,8 +2,16 @@
   - eggnog wants to be invisible.
 - Be intuitive
   - Your modules should look like regular NodeJs code
+- Be unopinionated
+  - eggnog should not dictate what frameworks you use
 - Make good assumptions
   - Convention over configuration
+- Be unambiguous
+  - No surprises or weird edge cases
 - Make it easy to unit test
   - Little set up required
   - Be able to mock anything
+- Encourage a sane project structure
+  - Modules should be easy to locate and organized into logical groups
+  - Moving code around should not be difficult
+- Prevent circular dependencies
