@@ -42,4 +42,4 @@ You'd likely use a mock/spy for the dependencies and then run assertions on them
 - Create a new module for each individual test, to make sure each test is completely independent of the others
   - Remember, eggnog uses require() behind the scenes, which caches each file. Building modules is cheap.
 
-See [https://github.com/MikeyBurkman/eggnog-exampleapp](the full example app) for a better example of Mocha testing with eggnog
+See [the full example app](https://github.com/MikeyBurkman/eggnog-exampleapp) for a better example of Mocha testing with eggnog 
