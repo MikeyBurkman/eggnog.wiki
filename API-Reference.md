@@ -1,4 +1,4 @@
-# eggnog API Reference
+# API Reference
 
 The eggnog API is purposely very small.
 
