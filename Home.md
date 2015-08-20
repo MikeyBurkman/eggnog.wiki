@@ -38,17 +38,8 @@ Importing dependencies with require() has several issues:
   - Build any type of application you like with it, big or small, CLI or web app.
   - eggnog does not interfere with popular frameworks like Express.
 
-## API Reference
-See [[API Reference|API Reference]]
-
-## Sample Application
-See [[Sample Code|Sample Code]]
-
-## Unit Testing
-See [[Unit Testing|Unit Testing]]
-
 ## Example Application
-See [this example app](https://github.com/MikeyBurkman/eggnog-exampleapp)
+See [https://github.com/MikeyBurkman/eggnog-exampleapp]
 
 ## Misc Notes
 
