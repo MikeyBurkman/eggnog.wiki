@@ -55,12 +55,6 @@ module.exports = function() {
 ```
 
 ##### index.js
-This file needs to be at the root of our project, alongside the node_modules directory
-- eggnog assumes that node_modules is next to this file. (Assuming you require any external libraries.)
-This file is responsible for telling eggnog where your application files are, and which one to load to start the app.
-  - All of our source files are ./src
-  - We will be starting by loading the file at src/server/index.js, which has the module ID `server/index`
-
 ```js
 var eggnog = require('eggnog');
 
