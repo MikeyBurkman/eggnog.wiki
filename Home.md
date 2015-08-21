@@ -10,7 +10,7 @@ eggnog is a simple, lightweight dependency injection framework for NodeJs
 
 [Link to NPM](https://www.npmjs.com/package/eggnog)
 
-Current Version: 1.1.0
+Current Version: 1.2.0
 
 ## What's wrong with require()?
 Importing dependencies with require() has several issues:
