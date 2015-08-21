@@ -39,5 +39,6 @@ You'd likely use a mock/spy for the dependencies and then run assertions on them
   - This is on purpose. Using real implementations of dependencies would not make this a unit test.
 - Create a new module for each individual test, to make sure each test is completely independent of the others
   - Remember, eggnog uses require() behind the scenes, which caches each file. Building modules is cheap.
+- You could of course just bypass eggnog, require your module directly, and pass in your mocks as function arguments. However, eggnog lets you name each dependency, which makes it easier to read, and also verifies that all dependencies are provided.
 
 See [the full example app](https://github.com/MikeyBurkman/eggnog-exampleapp) for a better example of Mocha testing with eggnog 
