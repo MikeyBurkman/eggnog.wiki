@@ -14,7 +14,7 @@ Importing dependencies with require() has several issues:
   - Calls to require() can be scattered across a file, making it difficult to find which files depend on which
   - Paths to local files are always relative, meaning calls like `require('../../utils/logger');` are not uncommon. These are ugly and difficult to maintain.
   - Calls to require() bring in the entire dependency, even if you just need 
-  - require() allows for circular dependencies, but this only works when returning partial exports, and it's [confusing and complicated](http://nodejs.org/api/modules.html#modules_cycles). Despite what [some may say](http://www.2ality.com/2014/09/es6-modules-final.html#why_support_cyclic_dependencies%3F), there are absolutely no reasons why your architecture should ever require circular dependencies, especially in a dynamically-typed language.
+  - require() allows for circular dependencies, but this only works when returning partial exports, and it's [confusing and complicated](http://nodejs.org/api/modules.html#modules_cycles). Despite what [some may say](http://www.2ality.com/2014/09/es6-modules-final.html#why_support_cyclic_dependencies%3F), there are absolutely no reasons why your architecture should ever require circular dependencies, especially in a dynamically-typed language with first-class functions.
 
 ## What does eggnog do?
   - Crawls your source code and automatically discovers your files.
