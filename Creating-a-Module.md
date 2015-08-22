@@ -32,7 +32,7 @@ module.exports = function(/* utils/config.server.apiPort */ apiPort) {
 }
 ```
 
-Importing more than one property from a module can be done by using multiple arguments. There are currently no plans to support requesting multiple properties in a single import like ECMA6 has. (Personally I find the ECMA6 import syntax unnecessarily verbose and ugly.)
+Importing more than one property from a module can be done by using multiple arguments. There are currently no plans to support requesting multiple properties in a single import like ECMA6 has. (Personally I find the ECMA6 import syntax [unnecessarily verbose and ugly](http://www.2ality.com/2014/09/es6-modules-final.html#importing).)
 
 ## Exporting values for other modules
 - Whatever is returned by the function is what will be provided to other modules that require it
