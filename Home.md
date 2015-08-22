@@ -8,16 +8,13 @@ eggnog is a simple, lightweight dependency injection framework for NodeJs
 - Dependency injection allow for easier testing
 - No need to require any special dependencies in your files -- eggnog acts more like a spec than a library
 
-[Link to NPM](https://www.npmjs.com/package/eggnog)
-
-Current Version: 1.2.0
-
 ## What's wrong with require()?
 Importing dependencies with require() has several issues:
   - You are directly fetching the implementation, making unit testing much more difficult or even impossible.
   - Calls to require() can be scattered across a file, making it difficult to find which files depend on which
   - Paths to local files are always relative, meaning calls like `require('../../utils/logger');` are not uncommon. These are ugly and difficult to maintain.
-  - require() allows for circular dependencies, but this only works when returning partial exports, and it's [confusing and complicated](http://nodejs.org/api/modules.html#modules_cycles). There's no reason your architecture should ever require circular dependencies.
+  - Calls to require() bring in the entire dependency, even if you just need 
+  - require() allows for circular dependencies, but this only works when returning partial exports, and it's [confusing and complicated](http://nodejs.org/api/modules.html#modules_cycles). Despite what [some may say](http://www.2ality.com/2014/09/es6-modules-final.html#why_support_cyclic_dependencies%3F), there are absolutely no reasons why your architecture should ever require circular dependencies, especially in a dynamically-typed language.
 
 ## What does eggnog do?
   - Crawls your source code and automatically discovers your files.
@@ -31,7 +28,7 @@ Importing dependencies with require() has several issues:
   - All modules follow a standard convention. See at a glance what a module's dependencies are.
   - Local modules are always identified by their folder structure. A file at <app root>/foo/bar.js can be injected with the ID 'foo/bar', no matter where you are in the application.
   - Unit testing modules with dependencies like `request` can now be done without connecting to a server
-  - Circular dependencies are almost always unintentional bugs that are sometimes difficult to find.
+  - Circular dependencies are usually [unintentional bugs](https://en.wikipedia.org/wiki/Circular_dependency#Problems_of_circular_dependencies) that are sometimes difficult to find.
 
 ## What type of projects can I use eggnog in?
   - eggnog is as un-opinionated as possible. (Except for a few things like not having circular dependencies and not tying modules to external implementations.)
@@ -49,7 +46,7 @@ It's advised that you remove all NodeJs references from your lint config file, a
 ### Module Loading
 The module function will only be called if the module is either the starting module, or is a transitive dependency of the starting module. (A planned feature is to discover "dead" code that would never be called.)
 
-#### Module IDs are case-insensitive
+### Module IDs are case-insensitive
 IDs for dependencies are case-insensitive for local modules. 
 If you have two files who only differ by their casing, then you should probably rename one of them, because that's just bad form.
 
