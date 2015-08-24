@@ -58,6 +58,7 @@ If you have two files who only differ by their casing, then you should probably 
 
 ## Planned Features
   - A Mocha plugin to make it even easier to test
-  - Partial imports, akin to ES6 `import {x} from './foo';`
+  - Providing dependencies to TestContexts that apply to all modules
+    - IE: Provide a general `global::console` dependency to all modules
   - Aspects around services (maybe)
   - Injecting collections of services (maybe)
